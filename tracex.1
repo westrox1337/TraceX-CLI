@@ -1,0 +1,83 @@
+.\" Keep in step with HELP_TEXT in src/cli.ts.
+.TH TRACEX 1 "December 2026" "@tracex/cli" "User Commands"
+.SH NAME
+tracex \- static security, taint and dependency scanner for CI/CD
+.SH SYNOPSIS
+.B tracex scan
+.RI [ dir ]
+.RB [ \-\-format " text|json|sarif]"
+.RB [ \-\-fail\-on " high|medium|low|none]"
+.RB [ \-\-sca ]
+.br
+.B tracex
+.RI [ dir ]
+.RI [ options ]
+.br
+.B tracex help
+|
+.B \-\-help
+|
+.B \-h
+.br
+.B tracex \-\-version
+|
+.B \-v
+.SH DESCRIPTION
+.B tracex
+scans the source files under
+.I dir
+(default: the current directory) with TraceX's static security and quality
+rules and its multi-line taint analysis, and prints what it finds.
+.B scan
+is the default command.
+.PP
+It skips node_modules, .git, dist, build, vendor, venv and other build or
+dependency folders, binary files and files over 1 MB. At most 500 findings are
+reported. Secrets in code snippets are masked. Nothing leaves your machine
+unless
+.B \-\-sca
+is given.
+.SH OPTIONS
+.TP
+.BR \-\-format " text|json|sarif"
+Output format (default: text).
+.B sarif
+is SARIF 2.1.0, for GitHub Code Scanning.
+.TP
+.BR \-\-fail\-on " high|medium|low|none"
+Exit with 1 when a finding reaches this level (default: high).
+high: severity >= 7, medium: severity >= 4, low: any finding, none: never.
+.TP
+.B \-\-sca
+Also check lockfiles for known vulnerabilities. Sends package names and
+versions to https://api.osv.dev, so it needs network access. Reads
+package\-lock.json, pnpm\-lock.yaml, requirements.txt, poetry.lock, uv.lock,
+go.mod, Cargo.lock, composer.lock, Gemfile.lock and pom.xml.
+.TP
+.BR \-h ", " \-\-help
+Show the help text.
+.TP
+.BR \-v ", " \-\-version
+Show the version.
+.SH EXIT STATUS
+.TP
+.B 0
+No finding at or above the
+.B \-\-fail\-on
+level.
+.TP
+.B 1
+At least one finding at or above the
+.B \-\-fail\-on
+level.
+.TP
+.B 2
+Bad arguments, missing directory or scan error.
+.SH EXAMPLES
+.nf
+tracex scan .
+tracex scan ./api \-\-format json > tracex.json
+tracex scan . \-\-format sarif \-\-sca \-\-fail\-on high > tracex.sarif
+.fi
+.SH SEE ALSO
+https://opwork.com.tr
